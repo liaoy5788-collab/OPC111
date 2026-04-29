@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AURA · AI 私人造型师</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&family=Noto+Serif+SC:wght@300;400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="src/style.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="logo">AURA</div>
+    <nav class="nav">
+      <span class="nav-tag">AI 私人造型师</span>
+    </nav>
+    <div class="header-line"></div>
+  </header>
+
+  <!-- Main App -->
+  <main class="app">
+
+    <!-- Step 1: 上传衣橱 -->
+    <section class="section active" id="section-wardrobe">
+      <div class="section-label">01 / 建立衣橱</div>
+      <h2 class="section-title">上传你的<br/><em>单品照片</em></h2>
+      <p class="section-desc">拍下你的衣物，AI 自动识别并建立你的专属数字衣橱</p>
+
+      <div class="upload-grid" id="uploadGrid">
+        <div class="upload-card main-upload" id="mainUpload">
+          <div class="upload-icon">＋</div>
+          <div class="upload-text">点击上传单品</div>
+          <div class="upload-hint">支持 JPG / PNG</div>
+          <input type="file" accept="image/*" multiple id="fileInput" style="display:none"/>
+        </div>
+      </div>
+
+      <div class="uploaded-items" id="uploadedItems"></div>
+
+      <button class="btn-primary" id="btnAnalyze" disabled>
+        <span>AI 识别衣物</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+    </section>
+
+    <!-- Step 2: 风格画像 -->
+    <section class="section" id="section-profile">
+      <div class="section-label">02 / 风格画像</div>
+      <h2 class="section-title">告诉我你的<br/><em>穿衣风格</em></h2>
+
+      <div class="profile-grid">
+        <div class="profile-group">
+          <div class="profile-label">今天的场合</div>
+          <div class="tag-group" data-group="occasion">
+            <button class="tag" data-value="日常通勤">日常通勤</button>
+            <button class="tag" data-value="约会">约会</button>
+            <button class="tag" data-value="商务会议">商务会议</button>
+            <button class="tag" data-value="周末休闲">周末休闲</button>
+            <button class="tag" data-value="派对">派对</button>
+          </div>
+        </div>
+        <div class="profile-group">
+          <div class="profile-label">偏好风格</div>
+          <div class="tag-group" data-group="style">
+            <button class="tag" data-value="简约极简">简约极简</button>
+            <button class="tag" data-value="法式优雅">法式优雅</button>
+            <button class="tag" data-value="街头潮流">街头潮流</button>
+            <button class="tag" data-value="甜美可爱">甜美可爱</button>
+            <button class="tag" data-value="复古vintage">复古 vintage</button>
+            <button class="tag" data-value="轻熟知性">轻熟知性</button>
+          </div>
+        </div>
+        <div class="profile-group">
+          <div class="profile-label">今日心情</div>
+          <div class="tag-group" data-group="mood">
+            <button class="tag" data-value="元气满满">元气满满 ☀️</button>
+            <button class="tag" data-value="低调内敛">低调内敛 🌙</button>
+            <button class="tag" data-value="想被夸好看">想被夸好看 ✨</button>
+            <button class="tag" data-value="舒适为主">舒适为主 🍃</button>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="btnGenerate">
+        <span>生成今日搭配</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+    </section>
+
+    <!-- Step 3: 搭配结果 -->
+    <section class="section" id="section-result">
+      <div class="section-label">03 / 今日搭配</div>
+      <h2 class="section-title">你的专属<br/><em>造型方案</em></h2>
+
+      <div class="result-container">
+        <!-- 左：造型卡 -->
+        <div class="outfit-card">
+          <div class="outfit-visual" id="outfitVisual">
+            <div class="outfit-loading" id="outfitLoading">
+              <div class="spinner"></div>
+              <p>造型师正在搭配中…</p>
+            </div>
+            <div class="outfit-items" id="outfitItems"></div>
+          </div>
+          <div class="outfit-score">
+            <span class="score-label">搭配契合度</span>
+            <div class="score-bar"><div class="score-fill" id="scoreFill"></div></div>
+            <span class="score-num" id="scoreNum">--</span>
+          </div>
+        </div>
+
+        <!-- 右：AI 建议 -->
+        <div class="advice-panel">
+          <div class="agent-badge">
+            <span class="agent-dot"></span>
+            <span>造型顾问 Agent</span>
+          </div>
+          <div class="advice-content" id="adviceContent">
+            <div class="advice-skeleton">
+              <div class="skeleton-line"></div>
+              <div class="skeleton-line short"></div>
+              <div class="skeleton-line"></div>
+              <div class="skeleton-line short"></div>
+            </div>
+          </div>
+
+          <!-- Agent 分析流程 -->
+          <div class="agent-steps" id="agentSteps">
+            <div class="agent-step" id="step1">
+              <div class="step-icon">👤</div>
+              <div class="step-info">
+                <div class="step-name">风格分析 Agent</div>
+                <div class="step-status">分析用户画像…</div>
+              </div>
+              <div class="step-loader"></div>
+            </div>
+            <div class="agent-step" id="step2">
+              <div class="step-icon">🌤</div>
+              <div class="step-info">
+                <div class="step-name">场景规划 Agent</div>
+                <div class="step-status">读取场合与天气…</div>
+              </div>
+              <div class="step-loader"></div>
+            </div>
+            <div class="agent-step" id="step3">
+              <div class="step-icon">👗</div>
+              <div class="step-info">
+                <div class="step-name">视觉生成 Agent</div>
+                <div class="step-status">组合搭配方案…</div>
+              </div>
+              <div class="step-loader"></div>
+            </div>
+            <div class="agent-step" id="step4">
+              <div class="step-icon">💬</div>
+              <div class="step-info">
+                <div class="step-name">造型顾问 Agent</div>
+                <div class="step-status">生成造型建议…</div>
+              </div>
+              <div class="step-loader"></div>
+            </div>
+          </div>
+
+          <div class="advice-actions" id="adviceActions" style="display:none">
+            <button class="btn-secondary" id="btnRegenerate">换一套搭配</button>
+            <button class="btn-primary small" id="btnSave">保存造型</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Steps Nav -->
+  <div class="steps-nav">
+    <div class="step-dot active" data-step="wardrobe"></div>
+    <div class="step-dot" data-step="profile"></div>
+    <div class="step-dot" data-step="result"></div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="src/app.js"></script>
+</body>
+</html>
